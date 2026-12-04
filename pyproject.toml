@@ -32,6 +32,7 @@ test = ["pytest"]
 Homepage = "https://github.com/emkay-voice/ovos-ocp-tts-plugin"
 Issues = "https://github.com/emkay-voice/ovos-ocp-tts-plugin/issues"
 Discussion = "https://github.com/OpenVoiceOS/ovos-media/issues/240"
+Icon = "https://raw.githubusercontent.com/emkay-voice/ovos-ocp-tts-plugin/main/icon.png"
 
 [project.entry-points."opm.ocp.extractor"]
 ovos-ocp-tts-plugin = "ovos_ocp_tts_plugin:OCPTTSExtractor"

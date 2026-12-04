@@ -1,4 +1,4 @@
-# ovos-ocp-tts-plugin
+# <img src='icon.png' card_color='#26A69A' width='50' height='50' style='vertical-align:bottom'/> ovos-ocp-tts-plugin
 
 An OCP stream extractor for text read aloud. A media entry whose uri is
 
