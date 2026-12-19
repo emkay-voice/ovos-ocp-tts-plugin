@@ -1,0 +1,14 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  ovos.utterance.speak.b64:
+    when: ask ovos-audio for text spoken in lang; the cache file's path, or None when nothing answered in time
+    data: '{lang, listen, utterance}'
+listens:
+  ovos.audio.speech:
+    does: gets the speech ovos-audio rendered for it, to play as a track
+  ovos.common_play.play:
+    does: remember the tts// uris of a playlist the player is about to play, and start on its first sentences
+  speak:b64_audio.response:
+    does: the answer to speak:b64_audio, which it asked
