@@ -2,8 +2,8 @@
 # (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
 
 emits:
-  ovos.utterance.speak.b64:
-    when: ask ovos-audio for text spoken in lang; the cache file's path, or None when nothing answered in time
+  speak:b64_audio:
+    when: ask ovos-audio for text spoken in lang (sent as the Mycroft-era name, which every ovos-audio hears; the bus adds ovos.utterance.speak.b64 where it can)
     data: '{lang, listen, utterance}'
 listens:
   ovos.audio.speech:

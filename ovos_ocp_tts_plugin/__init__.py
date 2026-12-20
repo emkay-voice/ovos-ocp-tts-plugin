@@ -3,8 +3,8 @@
 A media entry whose uri is ``tts//en-US/Once%20upon%20a%20time.`` plays as
 that sentence spoken in the device's own voice. The extractor does not load a
 TTS engine: it asks ovos-audio to render the sentence without playing it
-(OVOS-AUDIO-1 remote rendering, ``ovos.utterance.speak.b64`` answered by
-``ovos.audio.speech``), writes the audio to a cache file and hands the player
+(OVOS-AUDIO-1 remote rendering, ``speak:b64_audio`` - ``ovos.utterance.speak.b64``
+on a bus with the bridge - answered by ``ovos.audio.speech``), writes the audio to a cache file and hands the player
 that file. So the voice, its settings and ovos-audio's TTS cache are the ones
 the device already uses, and no second voice model is loaded.
 
@@ -38,9 +38,11 @@ from ovos_utils.log import LOG
 from ovos_utils.process_utils import RuntimeRequirements
 
 SEI = "tts"
-# OVOS-AUDIO-1 3.4/4.3: render without playing, and the answer; the legacy
-# names are what older ovos-audio versions use
-RENDER = "ovos.utterance.speak.b64"
+# OVOS-AUDIO-1 3.4/4.3: render without playing, and the answer. Asked under
+# the Mycroft-era name, which every ovos-audio hears: where ovos-bus-client has
+# the bridge (alpha) it sends ovos.utterance.speak.b64 too. The answer is heard
+# under both names, once (on_rendered takes the first).
+RENDER = "speak:b64_audio"
 RENDERED = ("ovos.audio.speech", "speak:b64_audio.response")
 # a session of its own, so asking for a language never touches the device's
 # default session
