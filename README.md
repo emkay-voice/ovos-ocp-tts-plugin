@@ -9,7 +9,8 @@ tts//en-US/Once%20upon%20a%20time%2C%20there%20was%20a%20little%20mermaid.
 plays as that sentence, spoken in the device's own voice.
 
 It does not load a TTS engine of its own. It asks **ovos-audio** to render the sentence without playing it (the
-remote rendering of OVOS-AUDIO-1 3.4: `ovos.utterance.speak.b64`, answered by `ovos.audio.speech`), writes the audio
+remote rendering of OVOS-AUDIO-1 3.4: `speak:b64_audio`, which the bus also sends as `ovos.utterance.speak.b64` where it
+can, answered by `ovos.audio.speech` or `speak:b64_audio.response`), writes the audio
 to a cache file and hands the player that file. So the voice, its settings and ovos-audio's TTS cache are the ones the
 device already uses, and there is never a second voice model in memory.
 

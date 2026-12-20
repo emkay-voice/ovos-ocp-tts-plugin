@@ -12,7 +12,7 @@ WAV = b"RIFF....WAVEfmt fake audio"
 
 
 class FakeAudio:
-    """Answers ovos.utterance.speak.b64 the way ovos-audio's handle_b64_audio does."""
+    """Answers speak:b64_audio the way ovos-audio's handle_b64_audio does."""
 
     def __init__(self, bus, topic="ovos.audio.speech", audio=WAV):
         self.requests = []
