@@ -63,15 +63,32 @@ going back a sentence needs no new rendering either.
 
 ## Configuration
 
-None needed. In the `media` section of `mycroft.conf`, next to the player's own settings:
-
-| key | default | what it does |
-|---|---|---|
-| `tts_prefetch` | `2` | sentences rendered ahead of the one being played; `0` turns it off |
-| `tts_render_timeout` | `60` | seconds to wait for ovos-audio to render a sentence |
+None needed, but there are two settings, below.
 
 Rendered files are kept in `~/.cache/ovos-ocp-tts-plugin` for a day; ovos-audio's own TTS cache is what makes a
 repeated sentence fast.
+
+## Without the control panel
+
+The settings are in `~/.config/mycroft/mycroft.conf`, under `media`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `tts_prefetch` | `2` | Sentences rendered ahead of the one being played; `0` turns it off |
+| `tts_render_timeout` | `60` | Seconds to wait for ovos-audio to render a sentence |
+
+For example, on a slow device:
+
+```json
+{
+  "media": {
+    "tts_prefetch": 4
+  }
+}
+```
+
+If `mycroft.conf` already has a `media` part, put this inside it, next to the player's own settings.
+Restart OpenVoiceOS afterwards.
 
 ## Development
 
