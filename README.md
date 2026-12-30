@@ -33,14 +33,18 @@ Whoever has the text builds the playlist, for example the common reading pipelin
 
 ```python
 from ovos_utils.ocp import MediaEntry, PlaybackType, Playlist
-from ovos_ocp_tts_plugin import tts_uri
+from ovos_ocp_tts_plugin import reading_uris
 
 reading = Playlist(title="The Little Mermaid", artist="H. C. Andersen", image=picture)
-for sentence in sentences:
-    reading.add_entry(MediaEntry(uri=tts_uri(sentence, "en-US"), title="The Little Mermaid",
+for uri in reading_uris(sentences, "en-US"):
+    reading.add_entry(MediaEntry(uri=uri, title="The Little Mermaid",
                                  artist="H. C. Andersen", image=picture,
                                  playback=PlaybackType.AUDIO))
 ```
+
+`reading_uris` ends each uri in the sentence's number (`tts//en-US/Who%20is%20there%3F#3`). Players find a track by its
+uri, so without it a sentence that is said twice in a tale would send the player's position back to the first one. The
+number is not spoken. For a single sentence there is `tts_uri(sentence, lang)`.
 
 In the mediavocab terms ovos-media uses, a tale is a `BOOK` work; reading it aloud is how it is delivered, so it is a
 release whose uri is `tts//…`.
