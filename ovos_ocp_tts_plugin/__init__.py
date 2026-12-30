@@ -10,7 +10,10 @@ the device already uses, and no second voice model is loaded.
 
 One uri is one sentence (or a short paragraph). A reading is a playlist of
 such entries, so the player's own controls do the rest: pause and resume,
-next and previous sentence, and the position is the playlist index.
+next and previous sentence, and the position is the playlist index. Players find
+a track by its uri, and a tale says the same sentence more than once, so in a
+reading each uri ends in its number: ``tts//en-US/Who%20is%20there%3F#3``
+(``reading_uris``). The number is not spoken.
 
 Rendering ahead: the player asks for one sentence at a time, and only when
 the one before it has ended, so each sentence would wait for its own
@@ -24,11 +27,12 @@ See OpenVoiceOS/ovos-media#240.
 import base64
 import hashlib
 import os
+import re
 import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 from urllib.parse import quote, unquote
 
 from ovos_bus_client.message import Message
@@ -70,12 +74,20 @@ def tts_uri(text: str, lang: str) -> str:
     return f"{SEI}//{quote(lang, safe='')}/{quote(text, safe='')}"
 
 
+def reading_uris(sentences: List[str], lang: str) -> List[str]:
+    """The uris of a reading, one per sentence, each of them unique also when
+    a sentence is repeated: they end in ``#<index>``."""
+    return [f"{tts_uri(sentence, lang)}#{i}" for i, sentence in enumerate(sentences)]
+
+
 def parse_tts_uri(uri: str) -> Optional[tuple]:
-    """``(lang, text)`` of a ``tts//`` uri, or None when it is not one."""
+    """``(lang, text)`` of a ``tts//`` uri, or None when it is not one. The
+    number of a sentence in a reading (``#3``) is not part of the text; a "#"
+    in the text itself is quoted."""
     prefix = f"{SEI}//"
     if not uri or not uri.startswith(prefix):
         return None
-    lang, _, text = uri[len(prefix):].partition("/")
+    lang, _, text = re.sub(r"#\d+$", "", uri[len(prefix):]).partition("/")
     lang, text = unquote(lang).strip(), unquote(text).strip()
     if not lang or not text:
         return None
@@ -272,7 +284,8 @@ class OCPTTSExtractor(OCPStreamExtractor):
         self._prune()
         key = hashlib.sha1(f"{tts_id}\n{lang}\n{text}".encode("utf-8")).hexdigest()
         path = self.cache_dir / f"{key}.wav"
-        tmp = path.with_suffix(".part")
+        # a repeated sentence can be rendered twice at the same time
+        tmp = path.with_suffix(f".{uuid.uuid4().hex}.part")
         tmp.write_bytes(audio)
         tmp.replace(path)
         return str(path)

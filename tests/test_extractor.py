@@ -6,7 +6,7 @@ import pytest
 from ovos_bus_client.message import Message
 from ovos_utils.fakebus import FakeBus
 
-from ovos_ocp_tts_plugin import (OCPTTSExtractor, RENDER, parse_tts_uri, tts_uri)
+from ovos_ocp_tts_plugin import (OCPTTSExtractor, RENDER, parse_tts_uri, reading_uris, tts_uri)
 
 WAV = b"RIFF....WAVEfmt fake audio"
 
@@ -119,3 +119,17 @@ def test_through_the_stream_handler(bus, xtract, monkeypatch):
     monkeypatch.setattr(ocp, "find_ocp_plugins", lambda: {"ovos-ocp-tts-plugin": lambda: xtract})
     meta = ocp.StreamHandler().extract_stream(tts_uri("Hello.", "en-US"), video=False)
     assert meta["uri"].startswith("file://")
+
+
+def test_a_repeated_sentence_has_a_uri_of_its_own():
+    """Players find a track by its uri: two alike would be one place."""
+    sentences = ["Knock knock.", "Who is there?", "We are #1", "Who is there?"]
+    uris = reading_uris(sentences, "en-US")
+    assert len(set(uris)) == len(sentences)
+    assert [parse_tts_uri(u) for u in uris] == [("en-US", s) for s in sentences]
+
+
+def test_the_number_is_not_spoken(bus, xtract):
+    FakeAudio(bus)
+    first, second = (xtract.extract_stream(u)["uri"] for u in reading_uris(["Hello.", "Hello."], "en-US"))
+    assert first == second == xtract.extract_stream(tts_uri("Hello.", "en-US"))["uri"]
